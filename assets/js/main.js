@@ -182,6 +182,7 @@
   var validate = function (form) {
     var firstBad = null;
     form.querySelectorAll(".field").forEach(function (field) {
+      if (field.hidden) return setFieldError(field, ""); // belongs to another topic
       var msg = "";
       var input = field.querySelector("input:not([type=checkbox]), select, textarea");
       var group = field.querySelectorAll("input[type=checkbox]");
@@ -283,9 +284,11 @@
         .then(function (res) { return res.json().catch(function () { return { ok: res.ok }; }); })
         .then(function (json) {
           if (json && json.ok) {
+            var topic = currentTopic();
             form.reset();
+            setTopic(form, topic);
             updatePickerCount(form);
-            showStatus(form, "ok", form.dataset.success || "Thank you. Your message has been received, and a confirmation is on its way to your inbox.");
+            showStatus(form, "ok", (currentTopic() === "collaboration" && form.dataset.successCollaboration) || form.dataset.success || "Thank you. Your message has been received, and a confirmation is on its way to your inbox.");
           } else {
             throw new Error((json && json.error) || "Submission failed");
           }
@@ -298,17 +301,44 @@
         });
     });
 
-    prefillVenture(form);
+    // The four topic cards sit above the form and decide which fields it shows
+    document.querySelectorAll('input[name="enquiryType"]').forEach(function (radio) {
+      radio.addEventListener("change", function () { setTopic(form, currentTopic()); });
+    });
+    prefill(form);
     updatePickerCount(form);
   });
 
-  // "Enquire about this" links on Collaborate choose the matching area in the form
+  // "Enquire about this" links choose Collaboration and the matching area
   document.querySelectorAll("[data-area]").forEach(function (a) {
     a.addEventListener("click", function () {
-      var select = document.querySelector('select[name="collabArea"]');
-      if (select) select.value = a.getAttribute("data-area");
+      var form = document.getElementById("enquiry");
+      setTopic(form, "collaboration");
+      form.elements.collabArea.value = a.getAttribute("data-area");
     });
   });
+
+  function currentTopic() {
+    var on = document.querySelector('input[name="enquiryType"]:checked');
+    return on ? on.getAttribute("data-topic") : "general";
+  }
+
+  // data-for="a b": shown for those topics. data-not="a": hidden for them. Hidden fields are switched off, so they are never sent.
+  function setTopic(form, topic) {
+    var radio = document.querySelector('input[data-topic="' + topic + '"]');
+    if (!radio) return;
+    radio.checked = true;
+    var area = form.closest("section");
+    area.querySelectorAll("[data-for], [data-not]").forEach(function (el) {
+      var list = (el.getAttribute("data-for") || el.getAttribute("data-not")).split(" ");
+      el.hidden = (list.indexOf(topic) > -1) !== el.hasAttribute("data-for");
+      el.querySelectorAll("input, select, textarea").forEach(function (input) { input.disabled = el.hidden; });
+    });
+    form.querySelectorAll("[data-required-for]").forEach(function (input) {
+      input.required = input.getAttribute("data-required-for") === topic;
+    });
+    form.querySelectorAll(".field.invalid").forEach(function (field) { setFieldError(field, ""); });
+  }
 
   function updatePickerCount(form) {
     var counter = form.querySelector(".picker-count");
@@ -317,18 +347,18 @@
     counter.textContent = n ? n + " selected" : "None selected";
   }
 
-  // ?venture=slug pre-selects that venture (links from the Ventures page)
-  function prefillVenture(form) {
-    var slug = new URLSearchParams(window.location.search).get("venture");
+  // ?topic=general|venture|collaboration|media opens the form on that topic.
+  // ?venture=slug chooses that venture (links from the Ventures page).
+  function prefill(form) {
+    var params = new URLSearchParams(window.location.search);
+    var slug = params.get("venture");
+    var topic = params.get("topic") || (slug ? "venture" : "");
+    // After "back" or a reload the browser may restore an earlier choice: show the fields that match it
+    setTopic(form, document.querySelector('input[data-topic="' + topic + '"]') ? topic : currentTopic());
     if (!slug) return;
-    var cb = form.querySelector('.picker input[data-slug="' + slug + '"]');
-    if (cb) cb.checked = true;
-    var select = form.querySelector('select[name="venture"]');
-    if (select) {
-      var opt = select.querySelector('option[data-slug="' + slug + '"]');
-      if (opt) select.value = opt.value;
-      var type = form.querySelector('select[name="enquiryType"]');
-      if (type && opt) type.value = "Venture-Specific Enquiry";
-    }
+    var box = form.querySelector('.picker input[data-slug="' + slug + '"]');
+    var option = form.querySelector('select[name="venture"] option[data-slug="' + slug + '"]');
+    if (box) box.checked = true;
+    if (option) option.selected = true;
   }
 })();

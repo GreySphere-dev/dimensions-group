@@ -1,6 +1,6 @@
 # Dimensions Group website: rules for Claude
 
-**Status:** phase 4–5 (design rounds on all pages) · version v4.2 · not live
+**Status:** phase 4–5 (design rounds on all pages) · version v4.3 · review copy on GitHub Pages, not launched
 **Owner (GreySphere lead):** Amar · **Client contact:** Neha Satish (Founder, Dimensions Group)
 
 ## Non-negotiables
@@ -51,6 +51,7 @@
 - 2026-12-25: The GreySphere skill is a reference, not a rulebook.
 - 2026-12-25: Amar plans to share v4.2 with Neha through GitHub Pages from `GreySphere-dev/dimensions-group`, public. He reviewed it locally first.
 - 2026-12-25: Amar said "push": all of v4.2 goes up as it is, docs and Apps Script code included. Later versions still wait for their own "push".
+- 2026-12-25: Contact and Collaborate become one Contact page with one form (GreySphere's decision, not a client question). The opening line and the Bangalore photo stay. `/collaborate/` forwards. Amar asked for v4.3 to be built and pushed.
 
 ## Versions
 1. 2026-11-27 v1: seven pages + 404, full copy, Apps Script forms.
@@ -59,3 +60,4 @@
 4. 2026-12-25 v4: 3D logo hero, photography, reduced motion, self-hosted fonts, privacy page, SEO basics.
 5. 2026-12-25 v4.1: Ecosystem merged into Ventures, featured venture leads each vertical, two ventures per row on phones.
 6. 2026-12-25 v4.2: one scaled layout above 1000 px, wide two-line hero, new logo animation, logo lines, logo set and design system, clean page folders.
+7. 2026-12-25 v4.3: Contact and Collaborate merged; one form with four topics; one Enquiries tab in the sheet.

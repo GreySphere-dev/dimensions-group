@@ -2,8 +2,8 @@
  * Dimensions Group — form backend (Google Apps Script Web App)
  *
  * What it does for every submission from the website:
- *   1. Appends a row to the "Collaborate" or "Contact" tab of the bound Google Sheet
- *      (tabs and headers are created automatically on first use).
+ *   1. Appends a row to the "Enquiries" tab of the bound Google Sheet
+ *      (the tab and its headers are created automatically on first use).
  *   2. Emails the site owner a notification (Reply-To = the person who submitted).
  *   3. Emails the person who submitted an automatic confirmation.
  *
@@ -22,23 +22,21 @@ var SETTINGS = {
   MAX_FIELD_LENGTH: 4000
 };
 
-// Columns written to each tab, in order. Keys match the website's form field names.
-var SCHEMAS = {
-  Collaborate: [
-    ['submittedAt', 'Submitted at'], ['name', 'Full name'], ['organisation', 'Organisation / Company'],
-    ['email', 'Email'], ['phone', 'Contact number'], ['enquiringAs', 'Enquiring as'],
-    ['collabArea', 'Area of collaboration'], ['ventures', 'Venture(s) of interest'],
-    ['message', 'Proposal'], ['websiteLink', 'Website / Social'], ['consent', 'Consent'], ['pageUrl', 'Page']
-  ],
-  Contact: [
-    ['submittedAt', 'Submitted at'], ['name', 'Full name'], ['email', 'Email'], ['phone', 'Contact number'],
-    ['enquiryType', 'Type of enquiry'], ['venture', 'Venture'], ['message', 'Message'],
-    ['consent', 'Consent'], ['pageUrl', 'Page']
-  ]
-};
+// Columns of the "Enquiries" tab, in order. Keys match the website's form field names.
+// Fields that do not belong to the chosen topic arrive empty.
+var TAB = 'Enquiries';
+var COLUMNS = [
+  ['submittedAt', 'Submitted at'], ['enquiryType', 'Type of enquiry'], ['name', 'Full name'], ['email', 'Email'],
+  ['phone', 'Contact number'], ['organisation', 'Organisation / Company'], ['enquiringAs', 'Enquiring as'],
+  ['collabArea', 'Area of collaboration'], ['venture', 'Venture(s) of interest'], ['message', 'Message'],
+  ['websiteLink', 'Website / Social'], ['consent', 'Consent'], ['pageUrl', 'Page']
+];
+var COLLABORATION = 'Business & Partnership Enquiry';
 var REQUIRED = {
-  Collaborate: ['name', 'email', 'phone', 'enquiringAs', 'collabArea', 'ventures', 'message'],
-  Contact: ['name', 'email', 'enquiryType', 'message']
+  'General Enquiry': ['name', 'email', 'message'],
+  'Venture-Specific Enquiry': ['name', 'email', 'message', 'venture'],
+  'Business & Partnership Enquiry': ['name', 'email', 'phone', 'enquiringAs', 'collabArea', 'venture', 'message'],
+  'Media & Public Relations': ['name', 'email', 'message']
 };
 
 // ---------------------------------------------------------------- entry points
@@ -49,14 +47,16 @@ function doPost(e) {
     // Honeypot: bots fill hidden fields. Pretend success, store nothing.
     if (p.website_hp) return json_({ ok: true });
 
-    var type = p.formType === 'Collaborate' ? 'Collaborate' : (p.formType === 'Contact' ? 'Contact' : null);
-    if (!type) return json_({ ok: false, error: 'Unknown form' });
+    if (p.formType !== 'Enquiry') return json_({ ok: false, error: 'Unknown form' });
+    if (!REQUIRED.hasOwnProperty(p.enquiryType)) return json_({ ok: false, error: 'Unknown type of enquiry' });
 
     var data = {};
-    SCHEMAS[type].forEach(function (col) { data[col[0]] = clean_(p[col[0]]); });
+    COLUMNS.forEach(function (col) { data[col[0]] = clean_(p[col[0]]); });
+    // Collaboration enquiries can name several ventures; they share the one column
+    if (!data.venture) data.venture = clean_(p.ventures);
     data.submittedAt = Utilities.formatDate(new Date(), 'Asia/Kolkata', 'yyyy-MM-dd HH:mm:ss') + ' IST';
 
-    var missing = REQUIRED[type].filter(function (k) { return !data[k]; });
+    var missing = REQUIRED[data.enquiryType].filter(function (k) { return !data[k]; });
     if (missing.length) return json_({ ok: false, error: 'Missing: ' + missing.join(', ') });
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(data.email)) return json_({ ok: false, error: 'Invalid email' });
     if (data.consent !== 'Yes') return json_({ ok: false, error: 'Consent required' });
@@ -64,15 +64,15 @@ function doPost(e) {
     var lock = LockService.getScriptLock();
     lock.waitLock(20000);
     try {
-      appendRow_(type, data);
+      appendRow_(data);
     } finally {
       lock.releaseLock();
     }
 
     // Emails are best-effort: a mail quota problem must not lose the stored row.
-    try { notifyOwner_(type, data); } catch (err) { console.error('Owner email failed: ' + err); }
+    try { notifyOwner_(data); } catch (err) { console.error('Owner email failed: ' + err); }
     if (SETTINGS.SEND_AUTOREPLY) {
-      try { autoReply_(type, data); } catch (err) { console.error('Auto-reply failed: ' + err); }
+      try { autoReply_(data); } catch (err) { console.error('Auto-reply failed: ' + err); }
     }
 
     return json_({ ok: true });
@@ -88,28 +88,27 @@ function doGet() {
 }
 
 // ---------------------------------------------------------------- sheet
-function appendRow_(type, data) {
+function appendRow_(data) {
   var ss = SpreadsheetApp.getActiveSpreadsheet();
-  var sheet = ss.getSheetByName(type);
-  var headers = SCHEMAS[type].map(function (c) { return c[1]; });
+  var sheet = ss.getSheetByName(TAB);
+  var headers = COLUMNS.map(function (c) { return c[1]; });
   if (!sheet) {
-    sheet = ss.insertSheet(type);
+    sheet = ss.insertSheet(TAB);
     sheet.appendRow(headers);
     sheet.setFrozenRows(1);
     sheet.getRange(1, 1, 1, headers.length).setFontWeight('bold').setBackground('#111114').setFontColor('#F5F2EC');
   }
-  var row = SCHEMAS[type].map(function (c) { return safeCell_(data[c[0]]); });
+  var row = COLUMNS.map(function (c) { return safeCell_(data[c[0]]); });
   sheet.appendRow(row);
 }
 
 // ---------------------------------------------------------------- email
-function notifyOwner_(type, data) {
+function notifyOwner_(data) {
   var to = SETTINGS.OWNER_EMAIL || Session.getEffectiveUser().getEmail();
-  var subject = 'New ' + type + ' enquiry — ' + data.name +
-    (type === 'Contact' && data.enquiryType ? ' (' + data.enquiryType + ')' : '') +
-    (type === 'Collaborate' && data.collabArea ? ' (' + data.collabArea + ')' : '');
+  var detail = data.collabArea || data.venture;
+  var subject = 'New enquiry — ' + data.name + ' (' + data.enquiryType + (detail ? ': ' + detail.slice(0, 80) : '') + ')';
 
-  var rows = SCHEMAS[type].map(function (c) {
+  var rows = COLUMNS.map(function (c) {
     return '<tr><td style="padding:8px 12px;border-bottom:1px solid #eee;color:#55545C;font-size:13px;white-space:nowrap;vertical-align:top">' +
       esc_(c[1]) + '</td><td style="padding:8px 12px;border-bottom:1px solid #eee;font-size:14px;white-space:pre-wrap">' +
       esc_(data[c[0]] || '—') + '</td></tr>';
@@ -117,7 +116,7 @@ function notifyOwner_(type, data) {
   var sheetUrl = SpreadsheetApp.getActiveSpreadsheet().getUrl();
 
   var html = wrap_(
-    '<h2 style="font-family:Georgia,serif;font-weight:400;margin:0 0 6px">New ' + esc_(type) + ' enquiry</h2>' +
+    '<h2 style="font-family:Georgia,serif;font-weight:400;margin:0 0 6px">New enquiry: ' + esc_(data.enquiryType) + '</h2>' +
     '<p style="color:#55545C;margin:0 0 18px">Submitted on the ' + esc_(SETTINGS.BRAND_NAME) + ' website. Reply to this email to respond directly to ' + esc_(data.name) + '.</p>' +
     '<table style="border-collapse:collapse;width:100%">' + rows + '</table>' +
     '<p style="margin:20px 0 0"><a href="' + sheetUrl + '" style="color:#85662F">Open the responses sheet</a></p>'
@@ -127,18 +126,19 @@ function notifyOwner_(type, data) {
     to: to,
     subject: subject,
     htmlBody: html,
-    body: SCHEMAS[type].map(function (c) { return c[1] + ': ' + (data[c[0]] || '—'); }).join('\n'),
+    body: COLUMNS.map(function (c) { return c[1] + ': ' + (data[c[0]] || '—'); }).join('\n'),
     replyTo: data.email,
     name: SETTINGS.BRAND_NAME + ' Website'
   });
 }
 
-function autoReply_(type, data) {
+function autoReply_(data) {
   var first = String(data.name).split(' ')[0];
-  var what = type === 'Collaborate'
-    ? 'your collaboration enquiry' + (data.collabArea ? ' (' + data.collabArea + ')' : '')
-    : 'your message' + (data.enquiryType ? ' (' + data.enquiryType + ')' : '');
-  var extra = type === 'Collaborate'
+  var collaboration = data.enquiryType === COLLABORATION;
+  var what = collaboration
+    ? 'your collaboration enquiry (' + data.collabArea + ')'
+    : 'your message (' + data.enquiryType + ')';
+  var extra = collaboration
     ? '<p>Our team reviews every enquiry to understand the objectives, possibilities and potential alignment. If there is a suitable opportunity, we will be in touch to discuss the scope and possible ways forward.</p>' +
       '<p style="color:#55545C;font-size:13px">Submitting an enquiry does not constitute a formal partnership or commitment. All proposals are subject to review and mutual agreement.</p>'
     : '<p>The relevant team will review your message and get back to you.</p>';
@@ -194,7 +194,7 @@ function json_(obj) {
 // Run this once from the editor (Run ▸ testSetup) to grant permissions and see a sample row + emails.
 function testSetup() {
   doPost({ parameter: {
-    formType: 'Contact', name: 'Test Person', email: Session.getEffectiveUser().getEmail(),
+    formType: 'Enquiry', name: 'Test Person', email: Session.getEffectiveUser().getEmail(),
     phone: '+91 90000 00000', enquiryType: 'General Enquiry', venture: '', message: 'Test message from testSetup().',
     consent: 'Yes', pageUrl: 'testSetup'
   } });

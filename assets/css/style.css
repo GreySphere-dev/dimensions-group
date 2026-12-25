@@ -1,4 +1,4 @@
-/* Dimensions Group v4.2
+/* Dimensions Group v4.3
    Ivory, obsidian and muted gold with one colour per vertical. Instrument Serif + Manrope, self-hosted.
 
    ONE CANVAS. The site is drawn on a 1600-unit wide canvas and every size is in rem.
@@ -478,6 +478,40 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .types li { padding: .75rem 0; border-top: 1px solid var(--line); font-weight: 600; }
 .form-status a { text-decoration: underline; }
 
+/* ---------- Contact: details strip, topic cards, ways to collaborate ---------- */
+.contact-hero .photo { aspect-ratio: 7 / 6; }
+.contact-hero .photo img { object-position: 50% 25%; }
+.contact-hero .reach { display: grid; grid-template-columns: 1.35fr 1fr 1fr .8fr; gap: 1.5rem; margin-top: 3rem; border: 0; }
+.contact-hero .reach li { display: block; padding: 1rem 0 0; border-top: 1px solid var(--ink); }
+.contact-hero .reach span { display: block; margin-bottom: .2rem; }
+
+.topics { min-width: 0; margin: 0 0 4.5rem; padding: 0; border: 0; }
+.topics legend { padding: 0; margin-bottom: 1.5rem; font: 400 2.125rem/1.1 var(--serif); letter-spacing: -.01em; }
+.topics > div { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1rem; }
+.topic { position: relative; display: block; cursor: pointer; }
+.topic input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+.topic > span { display: block; height: 100%; padding: 1.4rem 3.4rem 1.5rem 1.5rem; border: 1px solid var(--line); border-radius: var(--r); background: var(--paper); transition: background .2s, color .2s, border-color .2s; }
+.topic > span::after { content: ""; position: absolute; top: 1.6rem; right: 1.5rem; width: 1.125rem; height: 1.125rem; border: 1px solid rgba(17, 17, 17, .4); border-radius: 50%; }
+.topic b { display: block; font: 400 1.75rem/1.1 var(--serif); letter-spacing: -.01em; }
+.topic small { display: block; margin-top: .5rem; font-size: max(14px, .9375rem); line-height: 1.45; color: var(--ink-3); }
+.topic:hover > span { border-color: var(--ink); }
+.topic input:checked + span { border-color: var(--onyx); background: var(--onyx); color: var(--ink-inv); }
+.topic input:checked + span small { color: var(--ink-inv-2); }
+.topic input:checked + span::after { border: .3125rem solid var(--brass); background: var(--onyx); }
+.topic input:focus-visible + span { outline: 2px solid var(--brass-t); outline-offset: 3px; }
+[hidden] { display: none !important; }
+/* The phone field takes the full row when nothing sits beside it */
+.form-grid > .field:has(#f-phone):has(+ [hidden] + [hidden]) { grid-column: 1 / -1; }
+.form-aside .lead, .form-aside .muted { margin-top: 1.25rem; }
+
+.ways { display: grid; grid-template-columns: repeat(4, 1fr); gap: 3rem 1.5rem; }
+.ways li:not(.photo) { display: flex; flex-direction: column; align-items: flex-start; padding-top: 1.125rem; border-top: 1px solid var(--ink); }
+.ways .photo { min-height: 100%; }
+.ways .photo img { position: absolute; inset: 0; }
+.ways h3 { font: 400 1.75rem/1.1 var(--serif); letter-spacing: -.01em; text-wrap: balance; }
+.ways p { margin: .75rem 0 1.25rem; color: var(--ink-2); font-size: max(14px, 1rem); }
+.ways .link { margin-top: auto; }
+
 /* ---------- Legal ---------- */
 .legal { max-width: 47.5rem; }
 .legal h2 { margin: 3rem 0 .875rem; font: 400 clamp(1.75rem, 2.6vw, 2.25rem)/1.1 var(--serif); }
@@ -538,7 +572,21 @@ button { font: inherit; color: inherit; cursor: pointer; }
   .foot-top > :last-child { grid-column: 1 / -1; }
   .foot-brand { grid-column: 1 / -1; }
 }
+@media (max-width: 999.98px) {
+  .contact-hero .photo { aspect-ratio: 16 / 10; }
+  .contact-hero .reach, .topics > div, .ways { grid-template-columns: 1fr 1fr; }
+  .contact-hero .reach { margin-top: 2.25rem; }
+  .topics { margin-bottom: 3rem; }
+}
 @media (max-width: 620px) {
+  .contact-hero .reach { grid-template-columns: minmax(0, 1fr); gap: 0; border-bottom: 1px solid var(--line); }
+  .contact-hero .reach li { display: grid; padding: .9rem 0; border-color: var(--line); }
+  .topics > div { gap: .625rem; }
+  .topic > span { padding: 1.1rem 2.6rem 1.1rem 1.1rem; }
+  .topic > span::after { top: 1.2rem; right: 1rem; }
+  .topic b { font-size: 1.5rem; }
+  .ways { grid-template-columns: minmax(0, 1fr); gap: 2rem; }
+  .ways .photo { min-height: 0; aspect-ratio: 3 / 2; }
   .hero-grid { padding-top: 1.75rem; }
   .dims { grid-template-columns: 1fr 1fr; }
   .tiles, .tiles.n2, .tiles.n4, .beliefs, .form-grid { grid-template-columns: minmax(0, 1fr); }
@@ -565,6 +613,10 @@ button { font: inherit; color: inherit; cursor: pointer; }
   .vdialog .dhead, .vdialog .dbody { padding: 1.375rem; }
   .reach li { grid-template-columns: 5.5rem 1fr; }
   .reach b { font-size: max(14px, 1.0312rem); }
+}
+/* Narrow phones: topic cards stack */
+@media (max-width: 385px) {
+  .topics > div { grid-template-columns: minmax(0, 1fr); }
 }
 
 @media (prefers-reduced-motion: reduce) {

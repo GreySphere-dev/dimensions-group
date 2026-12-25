@@ -19,7 +19,7 @@ Keep faces and key details away from the lower half of `verticals/` photos, beca
 | `pages/about.jpg` | About, top | Team or brand photo, or keep as is | 1200 × 1200 | [Dan Freeman](https://unsplash.com/photos/white-and-brown-concrete-spiral-stairs-WHPsxhB4mWQ) |
 | `pages/philosophy.jpg` | About, Philosophy | Brand image, or keep as is | 1100 × 1300 | [Jonny James](https://unsplash.com/photos/a-black-and-white-photo-of-a-curved-concrete-structure-ulFAi1jkNcA) |
 | `pages/approach.jpg` | Approach, top | Team at work on a venture | 1200 × 1200 | [Kumpan Electric](https://unsplash.com/photos/person-writing-on-white-paper-kSBWIerVYJs) |
-| `pages/collaborate.jpg` | Collaborate, top | A real partner or community meeting | 1200 × 1200 | [Product School](https://unsplash.com/photos/people-gathering-in-room-5H0p6JPUHbI) |
+| `pages/collaborate.jpg` | Contact, "Seven ways to work with us" | A real partner or community meeting | 1200 × 1200 | [Product School](https://unsplash.com/photos/people-gathering-in-room-5H0p6JPUHbI) |
 | `pages/contact.jpg` | Contact, top | Office or studio front, or keep Bangalore | 1200 × 1200 | [Letian Zhang](https://unsplash.com/photos/tuk-tuks-drive-past-a-grand-government-building-HJrZwkwa1ww) |
 | `pages/founder.jpg` | About, Meet the Founder | **Portrait of Neha Satish** (first priority) | 1000 × 1000 | [Neon Wang](https://unsplash.com/photos/studio-space-with-lounge-furniture-qs3dOw5aW3s) |
 | `pages/cta.jpg` | Closing banner on five pages | Bangalore skyline or a group event | 1800 × 900 | [satyaprakash kumawat](https://unsplash.com/photos/aerial-view-of-city-buildings-during-night-time-ky1d-IWCBis) |

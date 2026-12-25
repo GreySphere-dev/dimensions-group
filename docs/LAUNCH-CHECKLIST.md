@@ -1,6 +1,6 @@
 # Dimensions Group website: launch checklist
 
-**Last updated:** 2026-12-25 (v4.2)
+**Last updated:** 2026-12-25 (v4.3)
 **How to read this:** ⬜ open, ✅ done and verified. Sections 1–4 are the single source of truth for pending items.
 
 ## 0. Launch log
@@ -9,6 +9,7 @@ Not started (site not live).
 ## 1. Being worked on
 | Status | Item | Notes |
 |:---:|---|---|
+| ⬜ | Owner review of v4.3 | Contact and Collaborate merged into one page |
 | ✅ | Owner review of v4.2 | "Overall, this version looks good" (Amar, 2026-12-25) |
 | ⬜ | Review link for Neha on GitHub Pages | Repository `GreySphere-dev/dimensions-group`. Pushed 2026-12-25 with everything in the folder, as Amar decided. On GitHub's free plan Pages needs a public repository; making it private stops the link unless the plan is paid |
 | ⬜ | Neha approves the redrawn logo and the design system | `/brand/`. No original logo file exists. Ask whether the name should include "Ventures", as on the reference board |
@@ -46,16 +47,15 @@ Not started (site not live).
 | ✅ | Generated initials as logos | Replaced by photographs |
 | ⬜ | Headings close to each other in wording across pages ("purpose", "possibilities", "meaningful") | Client copy; suggest a copy round |
 
-## 5. Tests (v4.2)
+## 5. Tests (v4.3)
 | Status | Test | Result |
 |:---:|---|---|
-| ✅ | 9 pages × 14 screen sizes, plus Home with motion on | 140 runs, no overflow, clipped text or errors |
-| ✅ | Same layout from 1000 to 2560 px (Home, About, Ventures, Contact at 6 widths) | Largest shift 0.56% of the screen width |
-| ✅ | Six verticals visible without scrolling, headline on two lines | 6 laptop and desktop window sizes |
-| ✅ | Links, anchors, images | 491 checked, none broken |
-| ✅ | Behaviour: 3D mark, lines, pop-ups, filters, forms, menu, vertical links, 404 at any address, reduced motion, no JavaScript | 52 of 52 |
-| ✅ | Accessibility scan (axe, WCAG 2 A and AA) | No issues on 9 pages |
+| ✅ | 8 pages × 14 screen sizes, plus Home with motion on | 126 runs, no overflow, clipped text or errors |
+| ✅ | Enquiry form, all four topics, from the page through the Apps Script code (Google services simulated) | 28 of 28 |
+| ✅ | Behaviour: 3D mark, lines, pop-ups, filters, menu, links, 404, same layout 1000 to 2560 px, reduced motion, no JavaScript | 52 of 52 |
+| ✅ | Links, anchors, images | 453 checked, none broken |
+| ✅ | Accessibility scan (axe, WCAG 2 A and AA) | No issues on 8 pages and each form topic |
 | ⬜ | Real form submission | Needs the Apps Script |
 
 ## 6. Done
-v1 and v2 (2026-11-27), v3 (2026-12-18), v4, v4.1 and v4.2 (2026-12-25) delivered. v4.2 is the first version pushed to GitHub.
+v1 and v2 (2026-11-27), v3 (2026-12-18), v4, v4.1, v4.2 and v4.3 (2026-12-25) delivered. v4.2 and v4.3 are pushed to GitHub.
